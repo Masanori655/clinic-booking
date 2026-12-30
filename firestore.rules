@@ -1,0 +1,19 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // 授業の試作版用。架空のデータだけを入れる前提で、期限を過ぎると誰も読み書きできなくなる
+    match /clinic/demo {
+      allow read: if request.time < timestamp.date(2027, 4, 1);
+      allow create, update: if request.time < timestamp.date(2027, 4, 1)
+        && request.resource.data.keys().hasOnly(['appts', 'closedDows', 'closedDates'])
+        && request.resource.data.keys().hasAll(['appts', 'closedDows', 'closedDates'])
+        && request.resource.data.appts is list
+        && request.resource.data.appts.size() <= 500
+        && request.resource.data.closedDows is list
+        && request.resource.data.closedDows.size() <= 7
+        && request.resource.data.closedDates is list
+        && request.resource.data.closedDates.size() <= 60;
+    }
+    // 上に書いた場所以外は、すべて拒否される
+  }
+}
